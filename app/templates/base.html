@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title or "GEO Service" }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+  </head>
+  <body class="bg-slate-950 text-slate-100">
+    <nav class="border-b border-slate-800 bg-slate-900/80">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+        <a href="/" class="text-xl font-bold">GEO Service</a>
+        <div class="flex gap-4 text-sm text-slate-300">
+          <a class="hover:text-white" href="/">Dashboard</a>
+          <a class="hover:text-white" href="/brands">品牌</a>
+          <a class="hover:text-white" href="/report">报告</a>
+          <a class="hover:text-white" href="/docs">API Docs</a>
+        </div>
+      </div>
+    </nav>
+    <main class="mx-auto max-w-6xl px-6 py-8">
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

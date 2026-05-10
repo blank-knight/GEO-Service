@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="space-y-8">
+  <div>
+    <p class="text-sm text-slate-400">监控 → 分析 → 内容 → 验证</p>
+    <h1 class="mt-2 text-3xl font-bold">品牌 AI 可见度 Dashboard</h1>
+  </div>
+
+  <div class="grid gap-4 md:grid-cols-3">
+    <div class="rounded-2xl bg-slate-900 p-5 ring-1 ring-slate-800">
+      <p class="text-sm text-slate-400">品牌数</p>
+      <p class="mt-2 text-3xl font-bold">{{ brands|length }}</p>
+    </div>
+    <div class="rounded-2xl bg-slate-900 p-5 ring-1 ring-slate-800">
+      <p class="text-sm text-slate-400">最近扫描</p>
+      <p class="mt-2 text-3xl font-bold">{{ recent_scans|length }}</p>
+    </div>
+    <div class="rounded-2xl bg-slate-900 p-5 ring-1 ring-slate-800">
+      <p class="text-sm text-slate-400">平均提及率</p>
+      <p class="mt-2 text-3xl font-bold">{{ "%.0f"|format(mention_rate * 100) }}%</p>
+    </div>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-2">
+    <div class="rounded-2xl bg-slate-900 p-5 ring-1 ring-slate-800">
+      <h2 class="text-lg font-semibold">品牌列表</h2>
+      <div class="mt-4 space-y-3">
+        {% for brand in brands %}
+        <div class="rounded-xl bg-slate-800 p-4">
+          <div class="font-medium">{{ brand.name }}</div>
+          <div class="mt-1 text-sm text-slate-400">{{ brand.industry or "未填写行业" }}</div>
+        </div>
+        {% else %}
+        <p class="text-slate-400">还没有品牌，去品牌页添加第一个品牌。</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="rounded-2xl bg-slate-900 p-5 ring-1 ring-slate-800">
+      <h2 class="text-lg font-semibold">提及率趋势</h2>
+      <div class="mt-4 flex h-48 items-end gap-2">
+        {% for item in trend %}
+        <div class="flex flex-1 flex-col items-center gap-2">
+          <div class="w-full rounded-t bg-cyan-400" style="height: {{ item.rate * 160 + 4 }}px"></div>
+          <span class="text-xs text-slate-500">{{ item.label }}</span>
+        </div>
+        {% else %}
+        <p class="text-slate-400">暂无趋势数据。</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="rounded-2xl bg-slate-900 p-5 ring-1 ring-slate-800">
+    <h2 class="text-lg font-semibold">最近扫描摘要</h2>
+    <div class="mt-4 overflow-hidden rounded-xl border border-slate-800">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-slate-800 text-slate-300">
+          <tr><th class="p-3">问题</th><th class="p-3">提及</th><th class="p-3">情感</th><th class="p-3">摘要</th></tr>
+        </thead>
+        <tbody>
+          {% for scan in recent_scans %}
+          <tr class="border-t border-slate-800">
+            <td class="p-3">{{ scan.query_text }}</td>
+            <td class="p-3">{{ "是" if scan.brand_mentioned else "否" }}</td>
+            <td class="p-3">{{ scan.sentiment or "unknown" }}</td>
+            <td class="p-3 text-slate-400">{{ scan.analysis_summary or "待分析" }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="p-3 text-slate-400">暂无扫描结果。</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

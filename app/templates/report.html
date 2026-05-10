@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="space-y-8">
+  <div>
+    <p class="text-sm text-slate-400">GEO 可见度分析</p>
+    <h1 class="mt-2 text-3xl font-bold">扫描报告</h1>
+  </div>
+
+  <div class="rounded-2xl bg-slate-900 p-5 ring-1 ring-slate-800">
+    <h2 class="text-lg font-semibold">扫描结果详情</h2>
+    <div class="mt-4 space-y-4">
+      {% for scan in scans %}
+      <article class="rounded-xl bg-slate-800 p-4">
+        <div class="flex flex-wrap items-center gap-3 text-sm text-slate-400">
+          <span>{{ scan.search_engine }}</span><span>{{ scan.ai_model }}</span><span>{{ scan.scanned_at }}</span>
+        </div>
+        <h3 class="mt-2 font-semibold">{{ scan.query_text }}</h3>
+        <p class="mt-2 text-sm">品牌提及：{{ "是" if scan.brand_mentioned else "否" }} · 次数：{{ scan.mention_count }} · 情感：{{ scan.sentiment or "unknown" }}</p>
+        <p class="mt-2 text-sm text-slate-300">竞品：{{ scan.competitors_mentioned|join(", ") or "无" }}</p>
+        <p class="mt-2 text-sm text-slate-400">{{ scan.analysis_summary or "待分析" }}</p>
+      </article>
+      {% else %}
+      <p class="text-slate-400">暂无扫描结果。</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-2">
+    <div class="rounded-2xl bg-slate-900 p-5 ring-1 ring-slate-800">
+      <h2 class="text-lg font-semibold">缺口分析建议</h2>
+      <div class="mt-4 space-y-3">
+        {% for gap in gaps %}
+        <div class="rounded-xl bg-slate-800 p-4">
+          <div class="text-sm text-cyan-300">{{ gap.priority }} · {{ gap.gap_type }}</div>
+          <p class="mt-2">{{ gap.description }}</p>
+          <p class="mt-2 text-sm text-slate-400">{{ gap.suggested_action }}</p>
+        </div>
+        {% else %}
+        <p class="text-slate-400">暂无缺口建议。</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="rounded-2xl bg-slate-900 p-5 ring-1 ring-slate-800">
+      <h2 class="text-lg font-semibold">文章草稿</h2>
+      <div class="mt-4 space-y-3">
+        {% for item in contents %}
+        <div class="rounded-xl bg-slate-800 p-4">
+          <div class="text-sm text-cyan-300">{{ item.target_platform }} · {{ item.status }}</div>
+          <h3 class="mt-2 font-semibold">{{ item.title }}</h3>
+          <p class="mt-2 line-clamp-4 text-sm text-slate-400">{{ item.content }}</p>
+        </div>
+        {% else %}
+        <p class="text-slate-400">暂无文章草稿。</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
