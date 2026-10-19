@@ -78,15 +78,16 @@ async def dashboard(request: Request, session: AsyncSession = Depends(get_sessio
     mention_rate = sum(1 for scan in recent_scans if scan.brand_mentioned) / len(recent_scans) if recent_scans else 0
     trend = _build_trend(recent_scans)
     return templates.TemplateResponse(
+        request,
         "dashboard.html",
-        {"request": request, "brands": brands_list, "recent_scans": recent_scans, "mention_rate": mention_rate, "trend": trend},
+        {"brands": brands_list, "recent_scans": recent_scans, "mention_rate": mention_rate, "trend": trend},
     )
 
 
 @app.get("/brands", response_class=HTMLResponse)
 async def brands_page(request: Request, session: AsyncSession = Depends(get_session)):
     brand_list = await BrandService(session).list()
-    return templates.TemplateResponse("brands.html", {"request": request, "brands": brand_list})
+    return templates.TemplateResponse(request, "brands.html", {"brands": brand_list})
 
 
 @app.post("/brands")
@@ -123,9 +124,9 @@ async def report_page(request: Request, session: AsyncSession = Depends(get_sess
     gaps_result = await session.execute(select(ContentGap).order_by(ContentGap.created_at.desc()).limit(20))
     contents_result = await session.execute(select(GeneratedContent).order_by(GeneratedContent.created_at.desc()).limit(20))
     return templates.TemplateResponse(
+        request,
         "report.html",
         {
-            "request": request,
             "scans": list(scans_result.scalars().all()),
             "gaps": list(gaps_result.scalars().all()),
             "contents": list(contents_result.scalars().all()),
